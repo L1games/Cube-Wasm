@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pureikyubu - WebGL Emulator</title>
+    <script src="./coi-serviceworker.js"></script>
+    <style>
+        html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+        canvas { display: block; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+
+    <script>
+        async function fetchAndCreateFile(path, url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`No se pudo cargar: ${url}`);
+                const buffer = await response.arrayBuffer();
+                const data = new Uint8Array(buffer);
+                const lastSlash = path.lastIndexOf('/');
+                if (lastSlash !== -1) {
+                    const dir = path.substring(0, lastSlash);
+                    if (dir) FS.mkdirTree(dir);
+                }
+                FS.writeFile(path, data);
+                console.log(`[FS] Archivo cargado: ${path}`);
+            } catch (e) {
+                console.error(`[FS Error] Falló al cargar ${url}:`, e);
+            }
+        }
+
+        var canvasElement = document.getElementById('canvas');
+
+        // Respaldo de seguridad estricto para evitar que getContext('2d') retorne null en llamadas secundarias de hilos
+        const _getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, attributes) {
+            let ctx = _getContext.call(this, type, attributes);
+            if (!ctx && type === '2d') {
+                console.warn("[Emscripten Fix] Creando respaldo de contexto 2d virtual para SDL");
+                let tempCanvas = document.createElement('canvas');
+                tempCanvas.width = this.width || 800;
+                tempCanvas.height = this.height || 600;
+                return _getContext.call(tempCanvas, '2d', attributes);
+            }
+            return ctx;
+        };
+
+        var Module = {
+            canvas: canvasElement,
+            noInitialRun: true, 
+            preRun: [function() {
+                FS.mkdirTree('/Data/Json');
+
+                const filesToLoad = [
+                    { path: '/games/pong.dol', url: 'games/pong.dol' },
+                    { path: '/games/smsplus_cube.dol', url: 'games/smsplus_cube.dol' },
+                    { path: '/games/GameCube-240pSuite-1.20.dol', url: 'games/GameCube-240pSuite-1.20.dol' },
+                    { path: '/games/scogger.dol', url: 'games/scogger.dol' },
+                    { path: '/games/silentskate.dol', url: 'games/silentskate.dol' },
+                    { path: '/games/swiss_r2092.dol', url: 'games/swiss_r2092.dol' },
+					{ path: '/games/smsplus_cube.dol', url: 'games/smsplus_cube.dol' },
+                    { path: '/games/GC-Controller-Test.dol', url: 'games/GC-Controller-Test.dol' },
+					{ path: '/games/c.gba', url: 'games/c.gba' },
+					{ path: '/games/Wario Land 3 (World) (En,Ja).gbc', url: 'games/Wario Land 3 (World) (En,Ja).gbc' },
+					{ path: '/games/Tetris (World) (Rev A).gb', url: 'games/Tetris (World) (Rev A).gb' },
+                    { path: '/Data/AnsiFont.szp', url: 'Data/AnsiFont.szp' },
+                    { path: '/Data/DebugUiMono.LICENSE', url: 'Data/DebugUiMono.LICENSE' },
+                    { path: '/Data/DebugUiMono.ttf', url: 'Data/DebugUiMono.ttf' },
+                    { path: '/Data/DefaultGBASettings.json', url: 'Data/DefaultGBASettings.json' },
+                    { path: '/Data/DefaultSettings.json', url: 'Data/DefaultSettings.json' },
+                    { path: '/Data/dsp_drom.bin', url: 'Data/dsp_drom.bin' },
+					{ path: '/Data/dsp_irom.bin', url: 'Data/dsp_irom.bin' },
+                    { path: '/Data/gc-ntsc-11.bin', url: 'Data/gc-ntsc-11.bin' },
+                    { path: '/Data/makemap.dat', url: 'Data/makemap.dat' },
+                    { path: '/Data/SjisFont.szp', url: 'Data/SjisFont.szp' },
+					{ path: '/Data/cgb_boot.bin', url: 'Data/cgb_boot.bin' },
+					{ path: '/Data/gba_bios.bin', url: 'Data/gba_bios.bin' },
+					{ path: '/Data/dmg_boot.bin', url: 'Data/dmg_boot.bin' },
+                    { path: '/Data/sram.bin', url: 'Data/sram.bin' }
+                ];
+
+                filesToLoad.forEach(file => {
+                    Module.addRunDependency('load-file-' + file.path);
+                    fetchAndCreateFile(file.path, file.url).finally(() => {
+                        Module.removeRunDependency('load-file-' + file.path);
+                    });
+                });
+            }],
+            onRuntimeInitialized: function() {
+                console.log("[WASM] Runtime inicializado. Ejecutando callMain...");
+                Module.callMain([]);
+            },
+            print: (text) => console.log(text),
+            printErr: (text) => console.error(text)
+        };
+    </script>
+    <script src="pureikyubu_wasm.js" async></script>
+</body>
+</html>
