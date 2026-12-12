@@ -1,0 +1,84 @@
+{
+	"info":
+	{
+		"description": "Default configuration of the emulator. Loaded before Settings.json"
+	},
+
+	"ui":
+	{
+		"BANNER_BG": 1,
+		"BANNER_BG_COLOR": 4278190080,
+		"FILTER": 4294967295,
+		"FILTER_PORTABLE": 16777215,
+		"HW_OSD": false,
+		"LASTFILE": "",
+		"PATH": "./",
+		"SELECTOR": true,
+		"SMALLICONS": true,
+		"SORTVIEW": 1,
+		"THEME": "Flipper"
+	},
+
+	"loader":
+	{
+		"MAKEMAP": true
+	},
+
+	"core":
+	{
+		"JIT": true,
+		"IDLE_SKIP": 33,
+		"IDLE_SKIP_POLLS": 16,
+		"IDLE_SKIP_PERIOD_US": 500,
+		"IDLE_SKIP_STRICT": true,
+		"IDLE_SKIP_STOP_ON_CAUSE": false
+	},
+
+	"hardware":
+	{
+		"ANSI": "Data/AnsiFont.szp",
+		"SJIS": "Data/SjisFont.szp",
+		"CONSOLE": 3,
+		"EXI_LOG": true,
+		"BBA_PEER": "",
+		"BBA_PORT": 20001,
+		"OS_REPORT": true,
+		"VI_LOG": false,
+		"VI_XFB": true,
+		"GFX_PIPELINE": 0,
+		"GFX_UNIFORM_CACHE": 1,
+		"PI_LOG": false,
+		"DI_LOG": false,
+		"SI_LOG": false,
+		"AI_LOG": false,
+		"AR_LOG": false,
+		"MI_LOG": false,
+		"CP_LOG": false,
+		"BOOTROM": "Data/gc-ntsc-11.bin",
+		"DSP_DROM": "Data/dsp_drom.bin",
+		"DSP_IROM": "Data/dsp_irom.bin"
+	},
+
+	"hle":
+	{
+		"HLEMTX": false
+	},
+
+	"io":
+	{
+		"Devices":
+		[
+			{ "Type": 65537, "Name": "Controller 1" },
+			{ "Type": 65537, "Name": "Controller 2" },
+			{ "Type": 65537, "Name": "Controller 3" },
+			{ "Type": 65537, "Name": "Controller 4" },
+			{ "Type": 131073, "Name": "Memory Card A" },
+			{ "Type": 131073, "Name": "Memory Card B" },
+			{ "Type": 196609, "Name": "Game Boy Player", "Port": -1 },
+			{ "Type": 65538, "Name": "GBA + Link Cable", "Port": -1 },
+			{ "Type": 131074, "Name": "Broadband Adapter", "Port": -1 },
+			{ "Type": 131075, "Name": "Modem Adapter", "Port": -1 }
+		]
+	}
+	
+}

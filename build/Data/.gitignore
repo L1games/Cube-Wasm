@@ -1,0 +1,8 @@
+*.map
+*.bin
+*.cmd
+*.txt
+*.patch
+Settings.json
+GBASettings.json
+Sessions/
